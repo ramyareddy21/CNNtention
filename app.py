@@ -26,7 +26,7 @@ st.markdown(
 st.info(
     "These models only know these 10 CIFAR-10 classes: "
     + ", ".join(CLASSES)
-    + ". It sees images at 32×32 pixels, so any image is forced into one of these classes."
+    + ". They see images at 32×32 pixels, so any image is forced into one of these classes."
 )
 
 WEIGHTS_PATH = Path(__file__).parent / "weights" / "mha_adam_seed0.pt"
@@ -45,10 +45,10 @@ def get_model(weights_path):
 
 
 @st.cache_resource
-def get_comparison_models(weights_dir):
+def get_comparison_models(weights_dir, checkpoint_manifest):
     return {
         name: load_comparison_model(model_type, Path(weights_dir) / filename)
-        for name, (model_type, filename) in COMPARISON_CHECKPOINTS.items()
+        for name, model_type, filename, _modified, _size in checkpoint_manifest
     }
 
 
@@ -68,10 +68,28 @@ if missing_comparison_checkpoints:
     )
     st.stop()
 
+checkpoint_manifest = tuple(
+    (
+        name,
+        model_type,
+        filename,
+        (WEIGHTS_DIR / filename).stat().st_mtime_ns,
+        (WEIGHTS_DIR / filename).stat().st_size,
+    )
+    for name, (model_type, filename) in COMPARISON_CHECKPOINTS.items()
+)
 model = get_model(str(WEIGHTS_PATH))
-comparison_models = get_comparison_models(str(WEIGHTS_DIR))
+comparison_models = get_comparison_models(str(WEIGHTS_DIR), checkpoint_manifest)
+missing_comparison_models = set(COMPARISON_CHECKPOINTS).difference(comparison_models)
+if missing_comparison_models:
+    st.error(
+        "Failed to load comparison model(s): "
+        + ", ".join(sorted(missing_comparison_models))
+    )
+    st.stop()
+
 models_to_compare = {
-    **comparison_models,
+    **{name: comparison_models[name] for name in COMPARISON_CHECKPOINTS},
     "ResNet-20 + MHA (Adam)": model,
 }
 
