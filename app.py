@@ -101,17 +101,11 @@ if image_file is not None:
         )
     model_image_large = model_image.resize((256, 256), Image.Resampling.NEAREST)
 
-    uploaded_column, model_column, gradcam_column = st.columns(3)
+    uploaded_column, model_column = st.columns(2)
     with uploaded_column:
         st.image(original_image, caption="Uploaded image", width=256)
     with model_column:
         st.image(model_image_large, caption="What the model sees (32×32)", width=256)
-    with gradcam_column:
-        st.image(
-            gradcam_overlays["ResNet-20 + MHA (Adam)"],
-            caption="Grad-CAM overlay (MHA)",
-            width=256,
-        )
 
     predicted_class, probability = top5[0]
     st.metric("Top prediction", f"{predicted_class} ({probability:.1%})")
