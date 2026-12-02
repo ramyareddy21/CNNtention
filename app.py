@@ -15,16 +15,16 @@ from model import (
     preprocess,
 )
 
-st.set_page_config(page_title="CNNtention", page_icon="🧠", layout="wide")
-st.title("CNNtention: ResNet-20 + Multi-Head Attention on CIFAR-10")
+st.set_page_config(page_title="Do attention models really help CNNs?", page_icon="🧠", layout="wide")
+st.title("Do attention models really help CNNs?")
 st.markdown(
-    "Compare trained ResNet-20 baseline, CBAM, SE, and MHA models on the same image. "
+    "Compare trained ResNet-20 baseline, CBAM, SE, self-attention, and MHA models on the same image. "
     "[Paper](https://arxiv.org/abs/2412.11657) · "
     "[This repository](https://github.com/ramyareddy21/CNNtention)"
 )
 
 st.info(
-    "This model only knows these 10 CIFAR-10 classes: "
+    "These models only know these 10 CIFAR-10 classes: "
     + ", ".join(CLASSES)
     + ". It sees images at 32×32 pixels, so any image is forced into one of these classes."
 )
@@ -35,6 +35,7 @@ COMPARISON_CHECKPOINTS = {
     "ResNet-20 baseline (SGD)": ("baseline", "baseline_sgd_seed0.pt"),
     "ResNet-20 + CBAM (Adam)": ("cbam", "cbam_adam_seed0_auth.pt"),
     "ResNet-20 + SE (Adam)": ("se", "se_adam_seed0_auth.pt"),
+    "ResNet-20 + Self-Attention": ("selfatt", "self_att_seed0.pt"),
 }
 
 
@@ -108,7 +109,8 @@ if image_file is not None:
     st.subheader("Compare model predictions")
     st.caption(
         "Baseline has no attention; CBAM combines channel and spatial attention; "
-        "SE uses channel attention; MHA uses multi-head self-attention."
+        "SE uses channel attention; self-attention uses one attention head; "
+        "MHA uses multiple attention heads."
     )
 
     st.caption("Grad-CAM by model — each heatmap highlights regions supporting that model's top prediction.")
@@ -141,30 +143,3 @@ if image_file is not None:
     figure.tight_layout()
     st.pyplot(figure)
     plt.close(figure)
-
-with st.expander("How it works"):
-    st.markdown(
-        "Image → 32×32 → ResNet-20 (3 stages) with an 8-head attention block after each stage "
-        "→ global average pooling → 10 scores (logits) → softmax → prediction."
-    )
-    st.write(
-        "Learned attention weights: "
-        f"att1 = {model.att1.w.item():.4f}, "
-        f"att2 = {model.att2.w.item():.4f}, "
-        f"att3 = {model.att3.w.item():.4f}"
-    )
-    st.markdown(
-        "Grad-CAM uses the gradient of the selected class logit with respect to the final "
-        "attention block's feature maps. It weights those maps by their mean gradients, then "
-        "upsamples the positive activation map to highlight regions that contributed to the score."
-    )
-
-with st.expander("Results"):
-    st.markdown(
-        "| Model / result | CIFAR-10 test accuracy |\n"
-        "|---|---:|\n"
-        "| MHA (seed 0, 182 epochs) | 91.38% |\n"
-        "| MHA (3 seeds, mean ± standard deviation) | 91.05 ± 0.22% |\n"
-        "| ResNet-20 baseline (3 seeds) | 91.52 ± 0.04% |\n"
-        "| Paper-reported result | 91.06% |"
-    )

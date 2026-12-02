@@ -159,6 +159,92 @@ class ComparisonResNet20(nn.Module):
         return self.fc(x)
 
 
+class LegacyBasicBlock(nn.Module):
+    def __init__(self, inplanes, planes, stride=1):
+        super().__init__()
+        self.inplanes = inplanes
+        self.planes = planes
+        self.conv1 = nn.Conv2d(inplanes, planes, 3, stride, 1, bias=False)
+        self.bn1 = nn.BatchNorm2d(planes)
+        self.relu = nn.ReLU()
+        self.conv2 = nn.Conv2d(planes, planes, 3, 1, 1, bias=False)
+        self.bn2 = nn.BatchNorm2d(planes)
+        self.relu2 = nn.ReLU()
+        self.stride = stride
+
+    def forward(self, x):
+        out = self.relu(self.bn1(self.conv1(x)))
+        out = self.bn2(self.conv2(out))
+        if self.inplanes != self.planes or self.stride != 1:
+            shortcut = F.pad(
+                x[:, :, ::2, ::2],
+                (0, 0, 0, 0, self.planes // 4, self.planes // 4),
+                "constant",
+                0,
+            )
+            out = out + shortcut
+        else:
+            out = out + x
+        return self.relu2(out)
+
+
+class LegacySelfAttention(nn.Module):
+    def __init__(self, channels):
+        super().__init__()
+        self.weights = nn.Parameter(torch.zeros(1))
+        self.key = nn.Conv2d(channels, channels, kernel_size=1)
+        self.query = nn.Conv2d(channels, channels, kernel_size=1)
+        self.value = nn.Conv2d(channels, channels, kernel_size=1)
+        self.softmax = nn.Softmax(dim=-1)
+
+    def forward(self, x):
+        batch, channels, height, width = x.shape
+        key = self.key(x).view(batch, -1, height * width)
+        query = self.query(x).view(batch, -1, height * width).permute(0, 2, 1)
+        attention = self.softmax(torch.bmm(query, key))
+        value = self.value(x).view(batch, -1, height * width)
+        output = torch.bmm(value, attention.permute(0, 2, 1)).view(
+            batch, channels, height, width
+        )
+        return self.weights * output + x
+
+
+class LegacySelfAttentionResNet20(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.conv1 = nn.Conv2d(3, 16, 3, 1, 1, bias=False)
+        self.bn1 = nn.BatchNorm2d(16)
+        self.relu = nn.ReLU()
+        self.layer1 = nn.Sequential(
+            LegacyBasicBlock(16, 16),
+            LegacyBasicBlock(16, 16),
+            LegacyBasicBlock(16, 16),
+        )
+        self.att1 = LegacySelfAttention(16)
+        self.layer2 = nn.Sequential(
+            LegacyBasicBlock(16, 32, 2),
+            LegacyBasicBlock(32, 32),
+            LegacyBasicBlock(32, 32),
+        )
+        self.att2 = LegacySelfAttention(32)
+        self.layer3 = nn.Sequential(
+            LegacyBasicBlock(32, 64, 2),
+            LegacyBasicBlock(64, 64),
+            LegacyBasicBlock(64, 64),
+        )
+        self.att3 = LegacySelfAttention(64)
+        self.avgpool = nn.AdaptiveAvgPool2d((1, 1))
+        self.fc = nn.Linear(64, 10)
+
+    def forward(self, x):
+        x = self.relu(self.bn1(self.conv1(x)))
+        x = self.att1(self.layer1(x))
+        x = self.att2(self.layer2(x))
+        x = self.att3(self.layer3(x))
+        x = self.avgpool(x).flatten(1)
+        return self.fc(x)
+
+
 def load_model(path):
     model = ResNet20(use_mha=True)
     state_dict = torch.load(Path(path), map_location="cpu", weights_only=True)
@@ -168,7 +254,10 @@ def load_model(path):
 
 
 def load_comparison_model(attention, path):
-    model = ComparisonResNet20(attention=attention)
+    if attention == "selfatt":
+        model = LegacySelfAttentionResNet20()
+    else:
+        model = ComparisonResNet20(attention=attention)
     checkpoint = torch.load(Path(path), map_location="cpu", weights_only=True)
     state_dict = checkpoint["model"] if "model" in checkpoint else checkpoint
     model.load_state_dict(state_dict)

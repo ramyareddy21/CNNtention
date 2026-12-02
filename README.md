@@ -1,8 +1,9 @@
 # CNNtention
 
 CNNtention is a CS747 project at George Mason University that reproduces and demonstrates
-ResNet-20 classifiers on CIFAR-10. The Streamlit app compares trained baseline, CBAM, SE, and
-MHA models on the same uploaded image. It runs inference only; it does not train models.
+ResNet-20 classifiers on CIFAR-10. The Streamlit app compares trained baseline, CBAM, SE,
+self-attention, and MHA models on the same uploaded image. It runs inference only; it does not
+train models.
 
 ## Results
 
@@ -18,13 +19,14 @@ The app loads these trained checkpoints from `weights/`:
 - `baseline_sgd_seed0.pt`
 - `cbam_adam_seed0_auth.pt`
 - `se_adam_seed0_auth.pt`
+- `self_att_seed0.pt`
 - `mha_adam_seed0.pt`
 
-The MHA checkpoint is also used to generate the Grad-CAM visualization.
+The app shows a Grad-CAM visualization for each model.
 
 ## CIFAR-10 classes and image size
 
-The model recognizes only these 10 classes:
+Each model recognizes only these 10 classes:
 
 `airplane`, `automobile`, `bird`, `cat`, `deer`, `dog`, `frog`, `horse`, `ship`, `truck`.
 
@@ -39,7 +41,7 @@ Every image is assigned to one of the ten classes, even if it is not a CIFAR-10 
    pip install -r requirements.txt
    ```
 
-2. Ensure all four checkpoint files listed above are in `weights/`.
+2. Ensure all five checkpoint files listed above are in `weights/`.
 3. Start the app:
 
    ```bash
@@ -51,7 +53,7 @@ Every image is assigned to one of the ten classes, even if it is not a CIFAR-10 
 1. Select **New app** in Streamlit Community Cloud.
 2. Choose this repository, the `main` branch, and `app.py` as the app file.
 3. Choose Python 3.11 and deploy.
-4. Ensure all four checkpoint files listed above are available in the repository's `weights/` folder.
+4. Ensure all five checkpoint files listed above are available in the repository's `weights/` folder.
 
 ## References
 
