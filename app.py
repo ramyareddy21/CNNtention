@@ -11,7 +11,6 @@ from model import (
     gradcam,
     load_comparison_model,
     load_model,
-    predict,
     predict_probabilities,
     preprocess,
 )
@@ -89,7 +88,6 @@ if image_file is not None:
         name: predict_probabilities(comparison_model, input_tensor)
         for name, comparison_model in models_to_compare.items()
     }
-    top5 = predict(model, input_tensor)
     gradcam_overlays = {}
     for name, comparison_model in models_to_compare.items():
         target_class = int(np.argmax(model_probabilities[name]))
@@ -107,16 +105,19 @@ if image_file is not None:
     with model_column:
         st.image(model_image_large, caption="What the model sees (32×32)", width=256)
 
-    predicted_class, probability = top5[0]
-    st.metric("Top prediction", f"{predicted_class} ({probability:.1%})")
-    if probability < 0.5:
-        st.warning("The model is not sure – this image may not look like any of the 10 CIFAR-10 classes.")
-
     st.subheader("Compare model predictions")
     st.caption(
         "Baseline has no attention; CBAM combines channel and spatial attention; "
         "SE uses channel attention; MHA uses multi-head self-attention."
     )
+
+    st.caption("Grad-CAM by model — each heatmap highlights regions supporting that model's top prediction.")
+    gradcam_columns = st.columns(len(models_to_compare))
+    for column, (name, overlay_image) in zip(gradcam_columns, gradcam_overlays.items()):
+        with column:
+            st.image(overlay_image, caption=name, width=256)
+
+    st.caption("Top prediction by model")
     metric_columns = st.columns(len(models_to_compare))
     for column, (name, probabilities) in zip(metric_columns, model_probabilities.items()):
         best_index = int(np.argmax(probabilities))
@@ -137,24 +138,6 @@ if image_file is not None:
     axis.set_xlabel("Probability")
     axis.set_title("Class probabilities by model")
     axis.legend(loc="lower right")
-    figure.tight_layout()
-    st.pyplot(figure)
-    plt.close(figure)
-
-    st.subheader("Grad-CAM by model")
-    st.caption("Each heatmap highlights regions supporting that model's own top prediction.")
-    gradcam_columns = st.columns(len(models_to_compare))
-    for column, (name, overlay_image) in zip(gradcam_columns, gradcam_overlays.items()):
-        with column:
-            st.image(overlay_image, caption=name, width=256)
-
-    figure, axis = plt.subplots(figsize=(8, 3))
-    labels = [label for label, _ in reversed(top5)]
-    values = [value for _, value in reversed(top5)]
-    axis.barh(labels, values, color="#e4572e")
-    axis.set_xlim(0, 1)
-    axis.set_xlabel("Probability")
-    axis.set_title("MHA top-5 class probabilities")
     figure.tight_layout()
     st.pyplot(figure)
     plt.close(figure)
