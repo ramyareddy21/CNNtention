@@ -6,12 +6,20 @@ import streamlit as st
 import torch
 from PIL import Image
 
-from model import CLASSES, gradcam, load_model, predict, preprocess
+from model import (
+    CLASSES,
+    gradcam,
+    load_comparison_model,
+    load_model,
+    predict,
+    predict_probabilities,
+    preprocess,
+)
 
 st.set_page_config(page_title="CNNtention", page_icon="🧠", layout="wide")
 st.title("CNNtention: ResNet-20 + Multi-Head Attention on CIFAR-10")
 st.markdown(
-    "An interactive demo of our trained MHA model. "
+    "Compare trained ResNet-20 baseline, CBAM, SE, and MHA models on the same image. "
     "[Paper](https://arxiv.org/abs/2412.11657) · "
     "[This repository](https://github.com/ramyareddy21/CNNtention)"
 )
@@ -23,6 +31,12 @@ st.info(
 )
 
 WEIGHTS_PATH = Path(__file__).parent / "weights" / "mha_adam_seed0.pt"
+WEIGHTS_DIR = WEIGHTS_PATH.parent
+COMPARISON_CHECKPOINTS = {
+    "ResNet-20 baseline (SGD)": ("baseline", "baseline_sgd_seed0.pt"),
+    "ResNet-20 + CBAM (Adam)": ("cbam", "cbam_adam_seed0_auth.pt"),
+    "ResNet-20 + SE (Adam)": ("se", "se_adam_seed0_auth.pt"),
+}
 
 
 @st.cache_resource
@@ -30,11 +44,36 @@ def get_model(weights_path):
     return load_model(weights_path)
 
 
+@st.cache_resource
+def get_comparison_models(weights_dir):
+    return {
+        name: load_comparison_model(model_type, Path(weights_dir) / filename)
+        for name, (model_type, filename) in COMPARISON_CHECKPOINTS.items()
+    }
+
+
 if not WEIGHTS_PATH.is_file():
     st.error("Put mha_adam_seed0.pt in the weights/ folder")
     st.stop()
 
+missing_comparison_checkpoints = [
+    filename
+    for _, filename in COMPARISON_CHECKPOINTS.values()
+    if not (WEIGHTS_DIR / filename).is_file()
+]
+if missing_comparison_checkpoints:
+    st.error(
+        "Missing comparison checkpoint(s) in the weights/ folder: "
+        + ", ".join(missing_comparison_checkpoints)
+    )
+    st.stop()
+
 model = get_model(str(WEIGHTS_PATH))
+comparison_models = get_comparison_models(str(WEIGHTS_DIR))
+models_to_compare = {
+    **comparison_models,
+    "ResNet-20 + MHA (Adam)": model,
+}
 
 upload_tab, camera_tab = st.tabs(["Upload an image", "Use camera"])
 with upload_tab:
@@ -69,13 +108,46 @@ if image_file is not None:
     if probability < 0.5:
         st.warning("The model is not sure – this image may not look like any of the 10 CIFAR-10 classes.")
 
+    st.subheader("Compare model predictions")
+    st.caption(
+        "Baseline has no attention; CBAM combines channel and spatial attention; "
+        "SE uses channel attention; MHA uses multi-head self-attention."
+    )
+    model_probabilities = {
+        name: predict_probabilities(comparison_model, input_tensor)
+        for name, comparison_model in models_to_compare.items()
+    }
+    metric_columns = st.columns(len(models_to_compare))
+    for column, (name, probabilities) in zip(metric_columns, model_probabilities.items()):
+        best_index = int(np.argmax(probabilities))
+        with column:
+            st.metric(
+                name,
+                f"{CLASSES[best_index]} ({probabilities[best_index]:.1%})",
+            )
+
+    figure, axis = plt.subplots(figsize=(10, 4))
+    positions = np.arange(len(CLASSES))
+    bar_height = 0.19
+    for index, (name, probabilities) in enumerate(model_probabilities.items()):
+        offset = (index - (len(model_probabilities) - 1) / 2) * bar_height
+        axis.barh(positions + offset, probabilities, height=bar_height, label=name)
+    axis.set_yticks(positions, CLASSES)
+    axis.set_xlim(0, 1)
+    axis.set_xlabel("Probability")
+    axis.set_title("Class probabilities by model")
+    axis.legend(loc="lower right")
+    figure.tight_layout()
+    st.pyplot(figure)
+    plt.close(figure)
+
     figure, axis = plt.subplots(figsize=(8, 3))
     labels = [label for label, _ in reversed(top5)]
     values = [value for _, value in reversed(top5)]
     axis.barh(labels, values, color="#e4572e")
     axis.set_xlim(0, 1)
     axis.set_xlabel("Probability")
-    axis.set_title("Top-5 class probabilities")
+    axis.set_title("MHA top-5 class probabilities")
     figure.tight_layout()
     st.pyplot(figure)
     plt.close(figure)

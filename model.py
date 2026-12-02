@@ -79,9 +79,98 @@ class ResNet20(nn.Module):
         return self.fc(x)
 
 
+class CBAM(nn.Module):
+    def __init__(self, channels, reduction=16):
+        super().__init__()
+        hidden = max(channels // reduction, 1)
+        self.mlp = nn.Sequential(
+            nn.Linear(channels, hidden),
+            nn.ReLU(),
+            nn.Linear(hidden, channels),
+        )
+        self.spatial = nn.Conv2d(2, 1, kernel_size=7, padding=3)
+
+    def forward(self, x):
+        batch, channels, _, _ = x.shape
+        channel = torch.sigmoid(self.mlp(x.mean((2, 3))) + self.mlp(x.amax((2, 3))))
+        x = x * channel.view(batch, channels, 1, 1)
+        spatial = torch.cat([x.mean(1, keepdim=True), x.amax(1, keepdim=True)], dim=1)
+        return x * torch.sigmoid(self.spatial(spatial))
+
+
+class SqueezeExcitation(nn.Module):
+    def __init__(self, channels, reduction=16):
+        super().__init__()
+        hidden = max(channels // reduction, 1)
+        self.fc = nn.Sequential(
+            nn.Linear(channels, hidden),
+            nn.ReLU(),
+            nn.Linear(hidden, channels),
+        )
+
+    def forward(self, x):
+        batch, channels, _, _ = x.shape
+        gate = torch.sigmoid(self.fc(x.mean((2, 3))))
+        return x * gate.view(batch, channels, 1, 1)
+
+
+class AttentionResidual(nn.Module):
+    def __init__(self, attention, weighted=False):
+        super().__init__()
+        self.attn = attention
+        self.w = nn.Parameter(torch.zeros(1)) if weighted else None
+
+    def forward(self, x):
+        output = self.attn(x)
+        if self.w is not None:
+            output = self.w * output
+        return output + x
+
+
+def _make_comparison_attention(kind, channels):
+    if kind == "baseline":
+        return nn.Identity()
+    if kind == "cbam":
+        return AttentionResidual(CBAM(channels, reduction=16))
+    if kind == "se":
+        return AttentionResidual(SqueezeExcitation(channels, reduction=16))
+    raise ValueError(f"Unknown comparison model: {kind}")
+
+
+class ComparisonResNet20(nn.Module):
+    def __init__(self, attention="baseline"):
+        super().__init__()
+        self.conv1 = nn.Conv2d(3, 16, 3, 1, 1, bias=False)
+        self.bn1 = nn.BatchNorm2d(16)
+        self.stage1 = nn.Sequential(BasicBlock(16, 16), BasicBlock(16, 16), BasicBlock(16, 16))
+        self.stage2 = nn.Sequential(BasicBlock(16, 32, 2), BasicBlock(32, 32), BasicBlock(32, 32))
+        self.stage3 = nn.Sequential(BasicBlock(32, 64, 2), BasicBlock(64, 64), BasicBlock(64, 64))
+        self.fc = nn.Linear(64, 10)
+        self.att1 = _make_comparison_attention(attention, 16)
+        self.att2 = _make_comparison_attention(attention, 32)
+        self.att3 = _make_comparison_attention(attention, 64)
+
+    def forward(self, x):
+        x = F.relu(self.bn1(self.conv1(x)))
+        x = self.att1(self.stage1(x))
+        x = self.att2(self.stage2(x))
+        x = self.att3(self.stage3(x))
+        x = F.adaptive_avg_pool2d(x, 1).flatten(1)
+        return self.fc(x)
+
+
 def load_model(path):
     model = ResNet20(use_mha=True)
     state_dict = torch.load(Path(path), map_location="cpu", weights_only=True)
+    model.load_state_dict(state_dict)
+    model.eval()
+    return model
+
+
+def load_comparison_model(attention, path):
+    model = ComparisonResNet20(attention=attention)
+    checkpoint = torch.load(Path(path), map_location="cpu", weights_only=True)
+    state_dict = checkpoint["model"] if "model" in checkpoint else checkpoint
     model.load_state_dict(state_dict)
     model.eval()
     return model
@@ -103,10 +192,14 @@ def preprocess(pil_image):
     return ((tensor - mean) / std).unsqueeze(0), image
 
 
-def predict(model, x):
+def predict_probabilities(model, x):
     with torch.no_grad():
-        probabilities = torch.softmax(model(x), dim=1)[0]
-        values, indices = torch.topk(probabilities, k=5)
+        return torch.softmax(model(x), dim=1)[0].cpu().numpy()
+
+
+def predict(model, x):
+    probabilities = predict_probabilities(model, x)
+    values, indices = torch.topk(torch.from_numpy(probabilities), k=5)
     return [(CLASSES[index], value.item()) for value, index in zip(values, indices)]
 
 

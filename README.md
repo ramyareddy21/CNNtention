@@ -1,8 +1,8 @@
 # CNNtention
 
-CNNtention is a CS747 project at George Mason University that reproduces and demonstrates a
-ResNet-20 image classifier augmented with multi-head attention (MHA) on CIFAR-10. This
-Streamlit app runs the trained MHA model only; it does not train models.
+CNNtention is a CS747 project at George Mason University that reproduces and demonstrates
+ResNet-20 classifiers on CIFAR-10. The Streamlit app compares trained baseline, CBAM, SE, and
+MHA models on the same uploaded image. It runs inference only; it does not train models.
 
 ## Results
 
@@ -13,8 +13,14 @@ Streamlit app runs the trained MHA model only; it does not train models.
 | ResNet-20 baseline (3 seeds) | 91.52 ± 0.04% |
 | Paper-reported result | 91.06% |
 
-The app loads a user-provided `state_dict` from `weights/mha_adam_seed0.pt`. No trained weights
-are included in this repository.
+The app loads these trained checkpoints from `weights/`:
+
+- `baseline_sgd_seed0.pt`
+- `cbam_adam_seed0_auth.pt`
+- `se_adam_seed0_auth.pt`
+- `mha_adam_seed0.pt`
+
+The MHA checkpoint is also used to generate the Grad-CAM visualization.
 
 ## CIFAR-10 classes and image size
 
@@ -33,7 +39,7 @@ Every image is assigned to one of the ten classes, even if it is not a CIFAR-10 
    pip install -r requirements.txt
    ```
 
-2. Put the trained `mha_adam_seed0.pt` state-dict file in `weights/`.
+2. Ensure all four checkpoint files listed above are in `weights/`.
 3. Start the app:
 
    ```bash
@@ -45,7 +51,7 @@ Every image is assigned to one of the ten classes, even if it is not a CIFAR-10 
 1. Select **New app** in Streamlit Community Cloud.
 2. Choose this repository, the `main` branch, and `app.py` as the app file.
 3. Choose Python 3.11 and deploy.
-4. Ensure `weights/mha_adam_seed0.pt` is available in the repository's `weights/` folder.
+4. Ensure all four checkpoint files listed above are available in the repository's `weights/` folder.
 
 ## References
 
