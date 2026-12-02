@@ -85,15 +85,21 @@ image_file = uploaded_file if uploaded_file is not None else camera_file
 if image_file is not None:
     original_image = Image.open(image_file).convert("RGB")
     input_tensor, model_image = preprocess(original_image)
+    model_probabilities = {
+        name: predict_probabilities(comparison_model, input_tensor)
+        for name, comparison_model in models_to_compare.items()
+    }
     top5 = predict(model, input_tensor)
-    target_class = CLASSES.index(top5[0][0])
-    heatmap = gradcam(model, input_tensor, target_class)
-
-    heatmap_rgb = (plt.get_cmap("jet")(heatmap)[..., :3] * 255).astype(np.uint8)
-    heatmap_image = Image.fromarray(heatmap_rgb).resize((32, 32), Image.Resampling.BILINEAR)
-    overlay = Image.blend(model_image, heatmap_image, alpha=0.5)
+    gradcam_overlays = {}
+    for name, comparison_model in models_to_compare.items():
+        target_class = int(np.argmax(model_probabilities[name]))
+        heatmap = gradcam(comparison_model, input_tensor, target_class)
+        heatmap_rgb = (plt.get_cmap("jet")(heatmap)[..., :3] * 255).astype(np.uint8)
+        heatmap_image = Image.fromarray(heatmap_rgb).resize((32, 32), Image.Resampling.BILINEAR)
+        gradcam_overlays[name] = Image.blend(model_image, heatmap_image, alpha=0.5).resize(
+            (256, 256), Image.Resampling.NEAREST
+        )
     model_image_large = model_image.resize((256, 256), Image.Resampling.NEAREST)
-    overlay_large = overlay.resize((256, 256), Image.Resampling.NEAREST)
 
     uploaded_column, model_column, gradcam_column = st.columns(3)
     with uploaded_column:
@@ -101,7 +107,11 @@ if image_file is not None:
     with model_column:
         st.image(model_image_large, caption="What the model sees (32×32)", width=256)
     with gradcam_column:
-        st.image(overlay_large, caption="Grad-CAM overlay", width=256)
+        st.image(
+            gradcam_overlays["ResNet-20 + MHA (Adam)"],
+            caption="Grad-CAM overlay (MHA)",
+            width=256,
+        )
 
     predicted_class, probability = top5[0]
     st.metric("Top prediction", f"{predicted_class} ({probability:.1%})")
@@ -113,10 +123,6 @@ if image_file is not None:
         "Baseline has no attention; CBAM combines channel and spatial attention; "
         "SE uses channel attention; MHA uses multi-head self-attention."
     )
-    model_probabilities = {
-        name: predict_probabilities(comparison_model, input_tensor)
-        for name, comparison_model in models_to_compare.items()
-    }
     metric_columns = st.columns(len(models_to_compare))
     for column, (name, probabilities) in zip(metric_columns, model_probabilities.items()):
         best_index = int(np.argmax(probabilities))
@@ -140,6 +146,13 @@ if image_file is not None:
     figure.tight_layout()
     st.pyplot(figure)
     plt.close(figure)
+
+    st.subheader("Grad-CAM by model")
+    st.caption("Each heatmap highlights regions supporting that model's own top prediction.")
+    gradcam_columns = st.columns(len(models_to_compare))
+    for column, (name, overlay_image) in zip(gradcam_columns, gradcam_overlays.items()):
+        with column:
+            st.image(overlay_image, caption=name, width=256)
 
     figure, axis = plt.subplots(figsize=(8, 3))
     labels = [label for label, _ in reversed(top5)]
