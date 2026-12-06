@@ -1,0 +1,11 @@
+run,model,dataset,seed,condition,acc
+selfatt (adam)_seed0,selfatt (adam),cifar10,0,clean,91.11
+selfatt (adam)_seed0,selfatt (adam),cifar10,0,noise 0.05,60.31
+selfatt (adam)_seed0,selfatt (adam),cifar10,0,noise 0.10,22.05
+selfatt (adam)_seed0,selfatt (adam),cifar10,0,noise 0.20,11.79
+selfatt (adam)_seed0,selfatt (adam),cifar10,0,fgsm 2/255,30.32
+selfatt (adam)_seed0,selfatt (adam),cifar10,0,fgsm 4/255,21.63
+selfatt (adam)_seed0,selfatt (adam),cifar10,0,fgsm 8/255,16.58
+selfatt (adam)_seed0,selfatt (adam),cifar10,0,pgd 2/255,3.59
+selfatt (adam)_seed0,selfatt (adam),cifar10,0,pgd 4/255,0.23
+selfatt (adam)_seed0,selfatt (adam),cifar10,0,pgd 8/255,0.01

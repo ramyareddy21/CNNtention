@@ -1,0 +1,11 @@
+run,model,dataset,seed,condition,acc
+mha (adam)_seed0,mha (adam),cifar10,0,clean,91.38
+mha (adam)_seed0,mha (adam),cifar10,0,noise 0.05,54.8
+mha (adam)_seed0,mha (adam),cifar10,0,noise 0.10,19.83
+mha (adam)_seed0,mha (adam),cifar10,0,noise 0.20,13.34
+mha (adam)_seed0,mha (adam),cifar10,0,fgsm 2/255,19.4
+mha (adam)_seed0,mha (adam),cifar10,0,fgsm 4/255,10.84
+mha (adam)_seed0,mha (adam),cifar10,0,fgsm 8/255,7.62
+mha (adam)_seed0,mha (adam),cifar10,0,pgd 2/255,0.75
+mha (adam)_seed0,mha (adam),cifar10,0,pgd 4/255,0.0
+mha (adam)_seed0,mha (adam),cifar10,0,pgd 8/255,0.0
