@@ -1,0 +1,91 @@
+run,model,dataset,seed,condition,acc
+runs/baseline_sgd_seed0,baseline (sgd),cifar10,0,clean,91.58
+runs/baseline_sgd_seed0,baseline (sgd),cifar10,0,noise 0.05,58.01
+runs/baseline_sgd_seed0,baseline (sgd),cifar10,0,noise 0.10,18.87
+runs/baseline_sgd_seed0,baseline (sgd),cifar10,0,noise 0.20,11.75
+runs/baseline_sgd_seed0,baseline (sgd),cifar10,0,fgsm 2/255,28.79
+runs/baseline_sgd_seed0,baseline (sgd),cifar10,0,fgsm 4/255,19.26
+runs/baseline_sgd_seed0,baseline (sgd),cifar10,0,fgsm 8/255,14.39
+runs/baseline_sgd_seed0,baseline (sgd),cifar10,0,pgd 2/255,1.75
+runs/baseline_sgd_seed0,baseline (sgd),cifar10,0,pgd 4/255,0.0
+runs/baseline_sgd_seed0,baseline (sgd),cifar10,0,pgd 8/255,0.0
+runs/baseline_sgd_seed100,baseline (sgd),cifar10,100,clean,91.31
+runs/baseline_sgd_seed100,baseline (sgd),cifar10,100,noise 0.05,62.62
+runs/baseline_sgd_seed100,baseline (sgd),cifar10,100,noise 0.10,24.16
+runs/baseline_sgd_seed100,baseline (sgd),cifar10,100,noise 0.20,13.22
+runs/baseline_sgd_seed100,baseline (sgd),cifar10,100,fgsm 2/255,28.7
+runs/baseline_sgd_seed100,baseline (sgd),cifar10,100,fgsm 4/255,20.5
+runs/baseline_sgd_seed100,baseline (sgd),cifar10,100,fgsm 8/255,15.83
+runs/baseline_sgd_seed100,baseline (sgd),cifar10,100,pgd 2/255,1.39
+runs/baseline_sgd_seed100,baseline (sgd),cifar10,100,pgd 4/255,0.0
+runs/baseline_sgd_seed100,baseline (sgd),cifar10,100,pgd 8/255,0.0
+runs/baseline_sgd_seed42,baseline (sgd),cifar10,42,clean,91.77
+runs/baseline_sgd_seed42,baseline (sgd),cifar10,42,noise 0.05,59.34
+runs/baseline_sgd_seed42,baseline (sgd),cifar10,42,noise 0.10,21.21
+runs/baseline_sgd_seed42,baseline (sgd),cifar10,42,noise 0.20,13.86
+runs/baseline_sgd_seed42,baseline (sgd),cifar10,42,fgsm 2/255,28.28
+runs/baseline_sgd_seed42,baseline (sgd),cifar10,42,fgsm 4/255,20.22
+runs/baseline_sgd_seed42,baseline (sgd),cifar10,42,fgsm 8/255,15.83
+runs/baseline_sgd_seed42,baseline (sgd),cifar10,42,pgd 2/255,1.52
+runs/baseline_sgd_seed42,baseline (sgd),cifar10,42,pgd 4/255,0.01
+runs/baseline_sgd_seed42,baseline (sgd),cifar10,42,pgd 8/255,0.0
+runs/cbam_adam_seed0_auth,cbam (adam),cifar10,0,clean,90.43
+runs/cbam_adam_seed0_auth,cbam (adam),cifar10,0,noise 0.05,45.49
+runs/cbam_adam_seed0_auth,cbam (adam),cifar10,0,noise 0.10,17.31
+runs/cbam_adam_seed0_auth,cbam (adam),cifar10,0,noise 0.20,11.76
+runs/cbam_adam_seed0_auth,cbam (adam),cifar10,0,fgsm 2/255,21.6
+runs/cbam_adam_seed0_auth,cbam (adam),cifar10,0,fgsm 4/255,14.44
+runs/cbam_adam_seed0_auth,cbam (adam),cifar10,0,fgsm 8/255,11.73
+runs/cbam_adam_seed0_auth,cbam (adam),cifar10,0,pgd 2/255,0.7
+runs/cbam_adam_seed0_auth,cbam (adam),cifar10,0,pgd 4/255,0.0
+runs/cbam_adam_seed0_auth,cbam (adam),cifar10,0,pgd 8/255,0.0
+runs/cbam_adam_seed100_auth,cbam (adam),cifar10,100,clean,91.01
+runs/cbam_adam_seed100_auth,cbam (adam),cifar10,100,noise 0.05,52.91
+runs/cbam_adam_seed100_auth,cbam (adam),cifar10,100,noise 0.10,21.81
+runs/cbam_adam_seed100_auth,cbam (adam),cifar10,100,noise 0.20,10.34
+runs/cbam_adam_seed100_auth,cbam (adam),cifar10,100,fgsm 2/255,25.48
+runs/cbam_adam_seed100_auth,cbam (adam),cifar10,100,fgsm 4/255,18.03
+runs/cbam_adam_seed100_auth,cbam (adam),cifar10,100,fgsm 8/255,14.98
+runs/cbam_adam_seed100_auth,cbam (adam),cifar10,100,pgd 2/255,0.79
+runs/cbam_adam_seed100_auth,cbam (adam),cifar10,100,pgd 4/255,0.0
+runs/cbam_adam_seed100_auth,cbam (adam),cifar10,100,pgd 8/255,0.0
+runs/cbam_adam_seed42_auth,cbam (adam),cifar10,42,clean,90.96
+runs/cbam_adam_seed42_auth,cbam (adam),cifar10,42,noise 0.05,56.9
+runs/cbam_adam_seed42_auth,cbam (adam),cifar10,42,noise 0.10,23.21
+runs/cbam_adam_seed42_auth,cbam (adam),cifar10,42,noise 0.20,12.19
+runs/cbam_adam_seed42_auth,cbam (adam),cifar10,42,fgsm 2/255,24.73
+runs/cbam_adam_seed42_auth,cbam (adam),cifar10,42,fgsm 4/255,17.53
+runs/cbam_adam_seed42_auth,cbam (adam),cifar10,42,fgsm 8/255,14.21
+runs/cbam_adam_seed42_auth,cbam (adam),cifar10,42,pgd 2/255,0.63
+runs/cbam_adam_seed42_auth,cbam (adam),cifar10,42,pgd 4/255,0.0
+runs/cbam_adam_seed42_auth,cbam (adam),cifar10,42,pgd 8/255,0.0
+runs/se_adam_seed0_auth,se (adam),cifar10,0,clean,91.2
+runs/se_adam_seed0_auth,se (adam),cifar10,0,noise 0.05,52.95
+runs/se_adam_seed0_auth,se (adam),cifar10,0,noise 0.10,21.54
+runs/se_adam_seed0_auth,se (adam),cifar10,0,noise 0.20,11.62
+runs/se_adam_seed0_auth,se (adam),cifar10,0,fgsm 2/255,21.93
+runs/se_adam_seed0_auth,se (adam),cifar10,0,fgsm 4/255,14.05
+runs/se_adam_seed0_auth,se (adam),cifar10,0,fgsm 8/255,11.93
+runs/se_adam_seed0_auth,se (adam),cifar10,0,pgd 2/255,0.9
+runs/se_adam_seed0_auth,se (adam),cifar10,0,pgd 4/255,0.0
+runs/se_adam_seed0_auth,se (adam),cifar10,0,pgd 8/255,0.0
+runs/se_adam_seed100_auth,se (adam),cifar10,100,clean,90.81
+runs/se_adam_seed100_auth,se (adam),cifar10,100,noise 0.05,56.96
+runs/se_adam_seed100_auth,se (adam),cifar10,100,noise 0.10,21.85
+runs/se_adam_seed100_auth,se (adam),cifar10,100,noise 0.20,13.27
+runs/se_adam_seed100_auth,se (adam),cifar10,100,fgsm 2/255,23.3
+runs/se_adam_seed100_auth,se (adam),cifar10,100,fgsm 4/255,15.85
+runs/se_adam_seed100_auth,se (adam),cifar10,100,fgsm 8/255,13.59
+runs/se_adam_seed100_auth,se (adam),cifar10,100,pgd 2/255,0.66
+runs/se_adam_seed100_auth,se (adam),cifar10,100,pgd 4/255,0.0
+runs/se_adam_seed100_auth,se (adam),cifar10,100,pgd 8/255,0.0
+runs/se_adam_seed42_auth,se (adam),cifar10,42,clean,90.5
+runs/se_adam_seed42_auth,se (adam),cifar10,42,noise 0.05,52.23
+runs/se_adam_seed42_auth,se (adam),cifar10,42,noise 0.10,20.56
+runs/se_adam_seed42_auth,se (adam),cifar10,42,noise 0.20,11.16
+runs/se_adam_seed42_auth,se (adam),cifar10,42,fgsm 2/255,22.25
+runs/se_adam_seed42_auth,se (adam),cifar10,42,fgsm 4/255,15.31
+runs/se_adam_seed42_auth,se (adam),cifar10,42,fgsm 8/255,12.71
+runs/se_adam_seed42_auth,se (adam),cifar10,42,pgd 2/255,0.34
+runs/se_adam_seed42_auth,se (adam),cifar10,42,pgd 4/255,0.0
+runs/se_adam_seed42_auth,se (adam),cifar10,42,pgd 8/255,0.0
